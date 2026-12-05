@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss';
+@import './gridvoice.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --color-brand-50: #FFF4E6;
+    --color-brand-100: #FFE8CC;
+    --color-brand-200: #FFD0AD;
+    --color-brand-300: #FFB070;
+    --color-brand-400: #FF9640;
+    --color-brand-500: #FD7E14;
+    --color-brand-600: #E8590C;
+    --color-brand-700: #C2410C;
+    --color-brand-800: #9A3412;
+    --color-brand-900: #7C2D12;
+
+    --color-surface: #FFFFFF;
+    --color-background: #F5F5F4;
+    --color-text: #292524;
+    --color-border: #E7E5E4;
+    --color-success: #198754;
+    --color-warning: #F5B301;
+    --color-danger: #DC3545;
+    --color-info: #0284C7;
+
+    --radius-control: 6px;
+    --radius-panel: 10px;
+}
+
+@layer base {
+    body {
+        @apply bg-background text-text font-sans antialiased;
+    }
+}

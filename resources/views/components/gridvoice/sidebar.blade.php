@@ -1,0 +1,12 @@
+<aside class="gv-sidebar" id="gv-sidebar" aria-label="Main navigation">
+    <a href="{{ url('/dashboard-preview') }}" class="gv-editorial-brand"><img src="{{ asset('assets/gridvoice/gridvoice-logo.png') }}" alt="GridVoice"><span>Database</span></a>
+    <nav class="gv-nav" aria-label="Workspace">
+        <a class="gv-nav-item{{ request()->is('dashboard-preview') ? ' is-active' : '' }}" @if(request()->is('dashboard-preview')) aria-current="page" @endif href="{{ url('/dashboard-preview') }}" title="Dashboard" aria-label="Dashboard"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#dashboard"/></svg><span>Overview</span></a>
+        <button class="gv-nav-item" type="button" data-preview="Entry Data" title="Entry Data" aria-label="Entry Data"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#entry"/></svg><span>Entry</span></button>
+        <button class="gv-nav-item" type="button" data-preview="Database" title="Database" aria-label="Database"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#database"/></svg><span>Database</span></button>
+        <button class="gv-nav-item" type="button" data-preview="Project" title="Project" aria-label="Project"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#project"/></svg><span>Project</span></button>
+    </nav>
+    <div class="gv-dock-separator"></div>
+    <nav class="gv-nav" aria-label="Management"><button class="gv-nav-item" type="button" data-preview="User Management" title="User Management" aria-label="User Management"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#users"/></svg><span>Users</span></button></nav>
+    <div class="gv-sidebar-end"><button class="gv-nav-item" type="button" data-logout title="Logout" aria-label="Logout"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#logout"/></svg><span>Logout</span></button></div>
+</aside>

@@ -1,0 +1,41 @@
+/* Dashboard only. Keep shared CSS, navbar and other pages unchanged. */
+.gv-body:has(.gv-v5) .gv-navbar .gv-preview-label { display: none; }
+.gv-v5 .gv-hero-top { justify-content: flex-end; }
+.gv-v5 .gv-v5-right { justify-content: center; }
+/* Flat, proportionally scaled 2D activity chart. */
+.gv-v5 .gv-activity .gv-chart { height: 180px; margin-top: 16px; }
+.gv-v5 .gv-activity .gv-chart-grid {
+    inset: 20px 0 23px;
+    background: repeating-linear-gradient(to top, #e7e5e4 0 1px, transparent 1px 25%);
+    border-top: 1px solid #e7e5e4;
+}
+.gv-v5 .gv-activity .gv-bars { position: absolute; inset: 20px 0 0; height: auto; gap: 12px; }
+.gv-v5 .gv-activity .gv-bars > div {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 18px;
+    justify-items: center;
+    align-items: end;
+    gap: 5px;
+}
+.gv-v5 .gv-activity .gv-bars > div > span,
+.gv-v5 .gv-activity .gv-bars > div:nth-child(4) > span {
+    height: var(--bar);
+    max-height: none;
+    max-width: 34px;
+    width: 55%;
+    border-radius: 3px 3px 0 0;
+    background: #E8590C;
+    box-shadow: none;
+    transition: none;
+    filter: none;
+}
+.gv-v5 .gv-activity .gv-bars > div > span:hover { background: #C2410C; filter: none; }
+.gv-v5 .gv-activity .gv-bars > div > small { white-space: nowrap; font-size: 12px; line-height: 18px; }
+.gv-v5 .gv-activity .gv-bar-value { font-size: 12px; font-weight: 600; }
+.gv-v5 .gv-activity .gv-v5-chart-key span { background: #E8590C; border-radius: 2px; }
+@container (max-width: 900px) { .gv-v5 .gv-v5-right { justify-content: stretch; } }
+@container (max-width: 520px) { .gv-v5 .gv-v5-right { justify-content: flex-start; } }
+@media (max-width: 760px) {
+    .gv-v5 .gv-activity .gv-chart { height: 152px; }
+    .gv-v5 .gv-activity .gv-bars { gap: 6px; }
+}
