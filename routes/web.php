@@ -74,6 +74,11 @@ Route::redirect('/login-preview', '/login');
 Route::view('/dashboard-preview', 'dashboard.index')
     ->middleware('auth');
 
+// Database
+Route::view('/database', 'database.index')
+    ->name('database.index')
+    ->middleware('auth');
+
 Route::view('/profile-preview', 'profile.index')
     ->name('profile.preview')
     ->middleware('auth');
