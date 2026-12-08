@@ -1,3 +1,4 @@
+
 <aside class="gv-sidebar" id="gv-sidebar" aria-label="Main navigation">
 
     <a href="{{ url('/dashboard-preview') }}" class="gv-editorial-brand">
@@ -29,16 +30,16 @@
             <span>Entry</span>
         </button>
 
-        <button class="gv-nav-item"
-                type="button"
-                data-preview="Database"
-                title="Database"
-                aria-label="Database">
+        <a class="gv-nav-item{{ request()->is('database') ? ' is-active' : '' }}"
+           @if(request()->is('database')) aria-current="page" @endif
+           href="{{ route('database.index') }}"
+           title="Database"
+           aria-label="Database">
             <svg>
                 <use href="{{ asset('assets/gridvoice/icons.svg') }}#database"/>
             </svg>
             <span>Database</span>
-        </button>
+        </a>
 
         <button class="gv-nav-item"
                 type="button"
