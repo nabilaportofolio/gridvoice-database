@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -15,4 +14,10 @@ Route::redirect('/login-preview', '/login');
 
 Route::view('/dashboard-preview', 'dashboard.index');
 
-Route::view('/profile-preview', 'profile.index')->name('profile.preview');
+Route::view('/profile-preview', 'profile.index')
+    ->name('profile.preview');
+
+if (app()->environment('local')) {
+    Route::view('/users-preview', 'users.index')
+        ->name('users.preview');
+}
