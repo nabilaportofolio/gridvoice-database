@@ -2,7 +2,7 @@
     <a href="{{ url('/dashboard-preview') }}" class="gv-editorial-brand"><img src="{{ asset('assets/gridvoice/gridvoice-logo.png') }}" alt="GridVoice"><span>Database</span></a>
     <nav class="gv-nav" aria-label="Workspace">
         <a class="gv-nav-item{{ request()->is('dashboard-preview') ? ' is-active' : '' }}" @if(request()->is('dashboard-preview')) aria-current="page" @endif href="{{ url('/dashboard-preview') }}" title="Dashboard" aria-label="Dashboard"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#dashboard"/></svg><span>Overview</span></a>
-        <button class="gv-nav-item" type="button" data-preview="Entry Data" title="Entry Data" aria-label="Entry Data"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#entry"/></svg><span>Entry</span></button>
+        <a class="gv-nav-item{{ request()->is('entry-preview') ? ' is-active' : '' }}" @if(request()->is('entry-preview')) aria-current="page" @endif href="{{ url('/entry-preview') }}" title="Entry Data" aria-label="Entry Data"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#entry"/></svg><span>Entry</span></a>
         <button class="gv-nav-item" type="button" data-preview="Database" title="Database" aria-label="Database"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#database"/></svg><span>Database</span></button>
         <button class="gv-nav-item" type="button" data-preview="Project" title="Project" aria-label="Project"><svg><use href="{{ asset('assets/gridvoice/icons.svg') }}#project"/></svg><span>Project</span></button>
     </nav>

@@ -16,3 +16,4 @@ Route::redirect('/login-preview', '/login');
 Route::view('/dashboard-preview', 'dashboard.index');
 
 Route::view('/profile-preview', 'profile.index')->name('profile.preview');
+Route::view('/entry-preview', 'entry.index')->name('entry.preview');
