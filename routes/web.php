@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 
+// Home
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -68,10 +69,12 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('login');
 });
 
-// Preview
+// Login Preview
 Route::redirect('/login-preview', '/login');
 
+// Dashboard
 Route::view('/dashboard-preview', 'dashboard.index')
+    ->name('dashboard.preview')
     ->middleware('auth');
 
 // Database
@@ -79,6 +82,14 @@ Route::view('/database', 'database.index')
     ->name('database.index')
     ->middleware('auth');
 
+// Profile
 Route::view('/profile-preview', 'profile.index')
     ->name('profile.preview')
     ->middleware('auth');
+
+// User Management - Local Development
+if (app()->environment('local')) {
+    Route::view('/users-preview', 'users.index')
+        ->name('users.preview')
+        ->middleware('auth');
+}
