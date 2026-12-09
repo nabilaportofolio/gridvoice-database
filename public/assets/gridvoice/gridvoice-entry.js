@@ -70,7 +70,7 @@ const CATEGORIES = {
 
 const sample = (id, name, type, created, platforms = [], active = true) => ({ id, name, type, created, updated: '23-03-2025', active, dob: '1998-03-23', gender: 'Laki-laki', country: 'Indonesia', province: 'DKI Jakarta', city: 'Jakarta Selatan', cpName: '', cpPhone: '', cpEmail: '', cat1: 'Beauty', sub1: 'Make Up', cat2: '', sub2: '', platforms });
 const pf = (platform, username, followers) => ({ platform, username, followers, tier: tierOf(followers), rates: {} });
-let data = [
+const SAMPLE = [
   sample(1, 'Marco Botton', 'KOL', '23-03-2025'),
   sample(2, 'Valerie Liberty', 'KOS', '25-05-2025', [pf('YouTube', '@valerie.yt', 150000), pf('Instagram', '@valerie', 82000)]),
   sample(3, 'Guido Guilizzoni', 'Affiliate', '25-05-2025', [pf('YouTube', '@guido', 320000), pf('X', '@guido', 12000), pf('Instagram', '@guido.ig', 45000), pf('TikTok', '@guido.tt', 990000)]),
@@ -79,6 +79,12 @@ let data = [
   sample(6, 'Nadia Putri', 'KOL', '02-06-2025', [pf('Instagram', '@nadiaputri', 61000)]),
   sample(7, 'Sarah Connor', 'KOS', '12-02-2025', [pf('Instagram', '@sarah', 9000)], false),
 ];
+// Demo storage: keeps changes in this browser (localStorage) so a refresh does not lose them.
+// When the backend is ready, replace load()/save() with API calls to the database.
+const STORE_KEY = 'gridvoice-entry-demo';
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+let data = load() || structuredClone(SAMPLE);
 let tab = 'active', page = 1, asc = true, editing = null, platformCtx = null;
 const PER_PAGE = 5;
 const toast = msg => { const t = $('#gv-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); };
@@ -86,6 +92,7 @@ const fill = (sel, list, placeholder) => sel.innerHTML = (placeholder ? `<option
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function render() {
+  save();
   const q = $('#ge-search').value.trim().toLowerCase(), type = $('#ge-filter').value;
   const rows = data.filter(d => d.active === (tab === 'active') && d.name.toLowerCase().includes(q) && (!type || d.type === type))
     .sort((a, b) => a.name.localeCompare(b.name) * (asc ? 1 : -1));
@@ -96,6 +103,7 @@ function render() {
     d.active ? (d.platforms.length < 4 ? `<button type="button" class="ge-icon" data-add="${d.id}" title="Add platform" aria-label="Add platform for ${esc(d.name)}">${I_PLUS}</button>` : '') + `<button type="button" class="ge-icon danger" data-del="${d.id}" title="Move to inactive" aria-label="Delete ${esc(d.name)}">${I_TRASH}</button>`
       : `<button type="button" class="ge-icon" data-restore="${d.id}" title="Restore" aria-label="Restore ${esc(d.name)}">${I_UNDO}</button>`}</span></td></tr>`).join('')
     || '<tr class="ge-empty"><td colspan="5">No entries found.</td></tr>';
+  $('#ge-new').hidden = tab !== 'active'; // new entries always go to Active
   $('#ge-count-active').textContent = data.filter(d => d.active).length;
   $('#ge-count-inactive').textContent = data.filter(d => !d.active).length;
   $('#ge-info').textContent = rows.length ? `Showing ${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + shown.length} of ${rows.length}` : '';
