@@ -85,8 +85,9 @@ const STORE_KEY = 'gridvoice-entry-demo';
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
 let data = load() || structuredClone(SAMPLE);
-let tab = 'active', page = 1, asc = true, editing = null, platformCtx = null;
-const PER_PAGE = 5;
+let tab = 'active', page = 1, sort = { key: 'created', dir: 'desc' }, editing = null, platformCtx = null;
+let PER_PAGE = 10;
+const dv = d => d.split('-').reverse().join(''); // DD-MM-YYYY → YYYYMMDD for sorting
 const toast = msg => { const t = $('#gv-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); };
 const fill = (sel, list, placeholder) => sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + list.map(v => `<option>${v}</option>`).join('');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -95,7 +96,7 @@ function render() {
   save();
   const q = $('#ge-search').value.trim().toLowerCase(), type = $('#ge-filter').value;
   const rows = data.filter(d => d.active === (tab === 'active') && d.name.toLowerCase().includes(q) && (!type || d.type === type))
-    .sort((a, b) => a.name.localeCompare(b.name) * (asc ? 1 : -1));
+    .sort((a, b) => (sort.key === 'name' ? a.name.localeCompare(b.name) : dv(a[sort.key]).localeCompare(dv(b[sort.key])) || a.id - b.id) * (sort.dir === 'asc' ? 1 : -1));
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)); page = Math.min(page, pages);
   const shown = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   $('#ge-rows').innerHTML = shown.map(d => `<tr><td><button type="button" class="ge-name" data-edit="${d.id}">${esc(d.name)}</button></td><td>${d.type}</td><td>${d.created}</td><td>${d.updated}</td><td class="ge-right"><span class="ge-actions">${
@@ -107,7 +108,7 @@ function render() {
   $('#ge-count-active').textContent = data.filter(d => d.active).length;
   $('#ge-count-inactive').textContent = data.filter(d => !d.active).length;
   $('#ge-info').textContent = rows.length ? `Showing ${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + shown.length} of ${rows.length}` : '';
-  $('#ge-sort-icon').textContent = asc ? '▲' : '▼';
+  document.querySelectorAll('[data-sort]').forEach(b => b.querySelector('.ge-arrow').textContent = b.dataset.sort === sort.key ? (sort.dir === 'asc' ? '▲' : '▼') : '');
   $('#ge-pages').innerHTML = `<button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''} aria-label="Previous">‹</button>` +
     Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('') +
     `<button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''} aria-label="Next">›</button>`;
@@ -160,7 +161,7 @@ ef.addEventListener('submit', e => {
   if (!validate(ef)) return e.preventDefault();
   const v = Object.fromEntries(new FormData(ef));
   if (editing) { Object.assign(editing, v, { updated: today() }); toast(`${v.name} updated.`); }
-  else { data.push({ ...v, id: Date.now(), active: true, created: today(), updated: today(), platforms: [] }); tab = 'active'; syncTabs(); toast(`${v.name} added. Use + to add their platforms.`); }
+  else { data.push({ ...v, id: Date.now(), active: true, created: today(), updated: today(), platforms: [] }); tab = 'active'; sort = { key: 'created', dir: 'desc' }; page = 1; $('#ge-search').value = ''; $('#ge-filter').value = ''; syncTabs(); toast(`${v.name} added. Use + to add their platforms.`); }
   render();
 });
 
@@ -206,7 +207,8 @@ const syncTabs = () => document.querySelectorAll('[data-tab]').forEach(b => b.se
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; page = 1; syncTabs(); render(); }));
 $('#ge-search').addEventListener('input', () => { page = 1; render(); });
 $('#ge-filter').addEventListener('change', () => { page = 1; render(); });
-$('#ge-sort').addEventListener('click', () => { asc = !asc; render(); });
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; sort = sort.key === k ? { key: k, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: k === 'name' ? 'asc' : 'desc' }; page = 1; render(); }));
+$('#ge-per').addEventListener('change', e => { PER_PAGE = +e.target.value; page = 1; render(); });
 $('#ge-pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b && !b.disabled) { page = +b.dataset.page; render(); } });
 $('#ge-rows').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
