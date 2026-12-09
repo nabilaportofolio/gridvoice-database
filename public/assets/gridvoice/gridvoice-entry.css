@@ -42,3 +42,5 @@
 .ge-dialog [aria-invalid=true]{border-color:#dc3545}
 .ge-confirm .ge-danger{background:#fff;color:#dc3545;border-color:#dc3545}.ge-confirm .ge-danger:hover{background:#dc3545;color:#fff}
 .ge-tier{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;border:1px solid #ffd0ad;background:#fff4e6;color:#9a3412}
+.ge-tools [hidden]{display:none!important}
+.ge-arrow{font-size:11px;margin-left:2px}.ge-per{display:inline-flex;align-items:center;gap:8px;margin-left:16px}.ge-per select{font:inherit;font-size:14px;border:1px solid #d6d3d1;border-radius:6px;padding:4px 8px;background:#fff;color:#292524}

@@ -13,7 +13,7 @@
         <div class="gv-workspace min-w-0">
             @include('components.gridvoice.navbar')
             <main id="main-content" class="gv-main">@yield('content')</main>
-            <footer class="gv-footer">GridVoice Database <span>·</span> Frontend preview</footer>
+            <footer class="gv-footer">GridVoice Database <span>·</span> </footer>
         </div>
         <button type="button" class="gv-overlay" id="gv-overlay" aria-label="Close navigation" hidden></button>
     </div>
