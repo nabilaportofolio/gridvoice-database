@@ -19,10 +19,10 @@
         </div>
     </div>
     <div class="gv-table-wrap"><table class="ge-table">
-        <thead><tr><th><button type="button" id="ge-sort">Name <span id="ge-sort-icon">▲</span></button></th><th>Talent type</th><th>Created date</th><th>Last update</th><th class="ge-right">Action</th></tr></thead>
+        <thead><tr><th><button type="button" data-sort="name">Name <span class="ge-arrow"></span></button></th><th>Talent type</th><th><button type="button" data-sort="created">Created date <span class="ge-arrow"></span></button></th><th><button type="button" data-sort="updated">Last update <span class="ge-arrow"></span></button></th><th class="ge-right">Action</th></tr></thead>
         <tbody id="ge-rows"></tbody>
     </table></div>
-    <div class="ge-foot"><span id="ge-info"></span><nav id="ge-pages" aria-label="Pagination"></nav></div>
+    <div class="ge-foot"><span><span id="ge-info"></span><label class="ge-per">Rows per page <select id="ge-per" aria-label="Rows per page"><option>10</option><option>25</option><option>50</option></select></label></span><nav id="ge-pages" aria-label="Pagination"></nav></div>
 </section>
 
 {{-- Popup: basic entry (create & edit) --}}
