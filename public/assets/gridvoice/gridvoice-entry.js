@@ -70,7 +70,7 @@ const CATEGORIES = {
 
 const sample = (id, name, type, created, platforms = [], active = true) => ({ id, name, type, created, updated: '23-03-2025', active, dob: '1998-03-23', gender: 'Laki-laki', country: 'Indonesia', province: 'DKI Jakarta', city: 'Jakarta Selatan', cpName: '', cpPhone: '', cpEmail: '', cat1: 'Beauty', sub1: 'Make Up', cat2: '', sub2: '', platforms });
 const pf = (platform, username, followers) => ({ platform, username, followers, tier: tierOf(followers), rates: {} });
-let data = [
+const SAMPLE = [
   sample(1, 'Marco Botton', 'KOL', '23-03-2025'),
   sample(2, 'Valerie Liberty', 'KOS', '25-05-2025', [pf('YouTube', '@valerie.yt', 150000), pf('Instagram', '@valerie', 82000)]),
   sample(3, 'Guido Guilizzoni', 'Affiliate', '25-05-2025', [pf('YouTube', '@guido', 320000), pf('X', '@guido', 12000), pf('Instagram', '@guido.ig', 45000), pf('TikTok', '@guido.tt', 990000)]),
@@ -79,16 +79,24 @@ let data = [
   sample(6, 'Nadia Putri', 'KOL', '02-06-2025', [pf('Instagram', '@nadiaputri', 61000)]),
   sample(7, 'Sarah Connor', 'KOS', '12-02-2025', [pf('Instagram', '@sarah', 9000)], false),
 ];
-let tab = 'active', page = 1, asc = true, editing = null, platformCtx = null;
-const PER_PAGE = 5;
+// Demo storage: keeps changes in this browser (localStorage) so a refresh does not lose them.
+// When the backend is ready, replace load()/save() with API calls to the database.
+const STORE_KEY = 'gridvoice-entry-demo';
+const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } };
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
+let data = load() || structuredClone(SAMPLE);
+let tab = 'active', page = 1, sort = { key: 'created', dir: 'desc' }, editing = null, platformCtx = null;
+let PER_PAGE = 10;
+const dv = d => d.split('-').reverse().join(''); // DD-MM-YYYY → YYYYMMDD for sorting
 const toast = msg => { const t = $('#gv-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); };
 const fill = (sel, list, placeholder) => sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + list.map(v => `<option>${v}</option>`).join('');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function render() {
+  save();
   const q = $('#ge-search').value.trim().toLowerCase(), type = $('#ge-filter').value;
   const rows = data.filter(d => d.active === (tab === 'active') && d.name.toLowerCase().includes(q) && (!type || d.type === type))
-    .sort((a, b) => a.name.localeCompare(b.name) * (asc ? 1 : -1));
+    .sort((a, b) => (sort.key === 'name' ? a.name.localeCompare(b.name) : dv(a[sort.key]).localeCompare(dv(b[sort.key])) || a.id - b.id) * (sort.dir === 'asc' ? 1 : -1));
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)); page = Math.min(page, pages);
   const shown = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   $('#ge-rows').innerHTML = shown.map(d => `<tr><td><button type="button" class="ge-name" data-edit="${d.id}">${esc(d.name)}</button></td><td>${d.type}</td><td>${d.created}</td><td>${d.updated}</td><td class="ge-right"><span class="ge-actions">${
@@ -96,10 +104,11 @@ function render() {
     d.active ? (d.platforms.length < 4 ? `<button type="button" class="ge-icon" data-add="${d.id}" title="Add platform" aria-label="Add platform for ${esc(d.name)}">${I_PLUS}</button>` : '') + `<button type="button" class="ge-icon danger" data-del="${d.id}" title="Move to inactive" aria-label="Delete ${esc(d.name)}">${I_TRASH}</button>`
       : `<button type="button" class="ge-icon" data-restore="${d.id}" title="Restore" aria-label="Restore ${esc(d.name)}">${I_UNDO}</button>`}</span></td></tr>`).join('')
     || '<tr class="ge-empty"><td colspan="5">No entries found.</td></tr>';
+  $('#ge-new').hidden = tab !== 'active'; // new entries always go to Active
   $('#ge-count-active').textContent = data.filter(d => d.active).length;
   $('#ge-count-inactive').textContent = data.filter(d => !d.active).length;
   $('#ge-info').textContent = rows.length ? `Showing ${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + shown.length} of ${rows.length}` : '';
-  $('#ge-sort-icon').textContent = asc ? '▲' : '▼';
+  document.querySelectorAll('[data-sort]').forEach(b => b.querySelector('.ge-arrow').textContent = b.dataset.sort === sort.key ? (sort.dir === 'asc' ? '▲' : '▼') : '');
   $('#ge-pages').innerHTML = `<button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''} aria-label="Previous">‹</button>` +
     Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('') +
     `<button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''} aria-label="Next">›</button>`;
@@ -152,7 +161,7 @@ ef.addEventListener('submit', e => {
   if (!validate(ef)) return e.preventDefault();
   const v = Object.fromEntries(new FormData(ef));
   if (editing) { Object.assign(editing, v, { updated: today() }); toast(`${v.name} updated.`); }
-  else { data.push({ ...v, id: Date.now(), active: true, created: today(), updated: today(), platforms: [] }); tab = 'active'; syncTabs(); toast(`${v.name} added. Use + to add their platforms.`); }
+  else { data.push({ ...v, id: Date.now(), active: true, created: today(), updated: today(), platforms: [] }); tab = 'active'; sort = { key: 'created', dir: 'desc' }; page = 1; $('#ge-search').value = ''; $('#ge-filter').value = ''; syncTabs(); toast(`${v.name} added. Use + to add their platforms.`); }
   render();
 });
 
@@ -171,6 +180,7 @@ function openPlatform(d, index) {
   $('#ge-platform-who').textContent = d.name + (existing ? '' : ' · each platform can be added once');
   pfForm.elements.username.value = existing?.username || '';
   pfForm.elements.followers.value = existing?.followers ?? '';
+  pfForm.elements.notes.value = existing?.notes || '';
   $('#ge-tier').value = existing?.tier || '';
   drawRatecard(options[0], existing?.rates);
   $('#ge-platform').showModal();
@@ -180,7 +190,7 @@ pfForm.addEventListener('submit', e => {
   if (!validate(pfForm)) return e.preventDefault();
   const { d, index } = platformCtx, fd = new FormData(pfForm), rates = {};
   for (const [k, v] of fd) if (k.startsWith('rate:') && v !== '') rates[k.slice(5)] = Number(v);
-  const item = { platform: $('#ge-platform-select').value, username: fd.get('username'), followers: Number(fd.get('followers')), tier: $('#ge-tier').value, rates };
+  const item = { platform: $('#ge-platform-select').value, username: fd.get('username'), followers: Number(fd.get('followers')), tier: $('#ge-tier').value, rates, notes: (fd.get('notes') || '').trim() };
   if (index == null) d.platforms.push(item); else d.platforms[index] = item;
   d.updated = today(); toast(`${item.platform} saved for ${d.name}.`); render();
 });
@@ -198,7 +208,8 @@ const syncTabs = () => document.querySelectorAll('[data-tab]').forEach(b => b.se
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; page = 1; syncTabs(); render(); }));
 $('#ge-search').addEventListener('input', () => { page = 1; render(); });
 $('#ge-filter').addEventListener('change', () => { page = 1; render(); });
-$('#ge-sort').addEventListener('click', () => { asc = !asc; render(); });
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; sort = sort.key === k ? { key: k, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: k === 'name' ? 'asc' : 'desc' }; page = 1; render(); }));
+$('#ge-per').addEventListener('change', e => { PER_PAGE = +e.target.value; page = 1; render(); });
 $('#ge-pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b && !b.disabled) { page = +b.dataset.page; render(); } });
 $('#ge-rows').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
