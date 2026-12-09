@@ -19,16 +19,16 @@
             <span>Overview</span>
         </a>
 
-        <button class="gv-nav-item"
-                type="button"
-                data-preview="Entry Data"
-                title="Entry Data"
-                aria-label="Entry Data">
+        <a class="gv-nav-item{{ request()->is('entry-preview') ? ' is-active' : '' }}"
+           @if(request()->is('entry-preview')) aria-current="page" @endif
+           href="{{ url('/entry-preview') }}"
+           title="Entry Data"
+           aria-label="Entry Data">
             <svg>
                 <use href="{{ asset('assets/gridvoice/icons.svg') }}#entry"/>
             </svg>
             <span>Entry</span>
-        </button>
+        </a>
 
         <a class="gv-nav-item{{ request()->is('database') ? ' is-active' : '' }}"
            @if(request()->is('database')) aria-current="page" @endif
@@ -54,22 +54,26 @@
 
     </nav>
 
-    <div class="gv-dock-separator"></div>
+    @if(\Illuminate\Support\Facades\Route::has('users.preview'))
 
-    <nav class="gv-nav" aria-label="Management">
+        <div class="gv-dock-separator"></div>
 
-        <a class="gv-nav-item{{ request()->is('users-preview') ? ' is-active' : '' }}"
-           @if(request()->is('users-preview')) aria-current="page" @endif
-           href="{{ url('/users-preview') }}"
-           title="User Management"
-           aria-label="User Management">
-            <svg>
-                <use href="{{ asset('assets/gridvoice/icons.svg') }}#users"/>
-            </svg>
-            <span>Users</span>
-        </a>
+        <nav class="gv-nav" aria-label="Management">
 
-    </nav>
+            <a class="gv-nav-item{{ request()->is('users-preview') ? ' is-active' : '' }}"
+               @if(request()->is('users-preview')) aria-current="page" @endif
+               href="{{ route('users.preview') }}"
+               title="User Management"
+               aria-label="User Management">
+                <svg>
+                    <use href="{{ asset('assets/gridvoice/icons.svg') }}#users"/>
+                </svg>
+                <span>Users</span>
+            </a>
+
+        </nav>
+
+    @endif
 
     <div class="gv-sidebar-end">
 
