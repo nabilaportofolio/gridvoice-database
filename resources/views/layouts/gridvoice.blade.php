@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,13 +14,17 @@
         <div class="gv-workspace min-w-0">
             @include('components.gridvoice.navbar')
             <main id="main-content" class="gv-main">@yield('content')</main>
-            <footer class="gv-footer">GridVoice Database <span>·</span> </footer>
+            <footer class="gv-footer">GridVoice Database</footer>
         </div>
         <button type="button" class="gv-overlay" id="gv-overlay" aria-label="Close navigation" hidden></button>
     </div>
     <dialog id="gv-logout" class="gv-dialog">
-        <h2>Sign out?</h2><p class="mt-2 text-stone-600">Authentication is not connected in this frontend preview.</p>
-        <div class="flex justify-end gap-2 mt-6"><button type="button" class="gv-secondary" data-close-dialog>Cancel</button><button type="button" class="gv-primary" data-confirm-logout>Sign out</button></div>
+        <h2>Sign out?</h2>
+        <p class="mt-2 text-stone-600">Are you sure you want to sign out?</p>
+        <div class="flex justify-end gap-2 mt-6">
+            <button type="button" class="gv-secondary" data-close-dialog>Cancel</button>
+            <button type="button" class="gv-primary" data-confirm-logout>Sign out</button>
+        </div>
     </dialog>
     <div id="gv-toast" class="gv-toast" role="status" hidden></div>
     @stack('page-scripts')
