@@ -16,6 +16,27 @@ $creators = [
         'rate_note'=>'Rate dapat dinegosiasikan',
         'ratecard'=>['Reels'=>1500000,'Feed'=>1000000,'Carousel'=>1200000,'IG Story'=>500000,'Owning'=>500000,'Tag Collab'=>300000,'Ads Boost'=>750000]
     ],
+        [
+        'name'=>'Nadia Putri','platform'=>'TikTok','username'=>'nadiaputri',
+        'link'=>'https://www.tiktok.com/@nadiaputri','followers'=>28500,
+        'gender'=>'Female','location'=>'Jakarta Selatan',
+        'input_date'=>'01-12-2026','birth'=>'12-05-2002','age'=>24,'er'=>'4.1%',
+        'category'=>'Beauty','cat1_main'=>'Beauty','cat1_sub'=>'Skincare',
+        'cat2_main'=>'Lifestyle','cat2_sub'=>'Daily Life','cp'=>'Dinda',
+        'phone'=>'081234567801','note'=>'Beauty and lifestyle creator',
+        'source'=>'Internal','relation'=>'Instagram','relation_id'=>'ND001',
+        'rate_note'=>'Rate dapat dinegosiasikan',
+        'ratecard'=>[
+            'Video'=>2000000,
+            'Yellow Cart'=>2500000,
+            'Carousel'=>1000000,
+            'Owning'=>750000,
+            'Tag Collab'=>500000,
+            'Live Stream'=>1500000,
+            'Live Exclusive'=>2000000,
+            'Ads Boost'=>1000000
+        ]
+    ],
     [
         'name'=>'Arga Mahendra','platform'=>'Instagram','username'=>'argamahendra',
         'link'=>'https://www.instagram.com/argamahendra','followers'=>48500,
@@ -226,6 +247,59 @@ $creators = collect($creators)->map(function ($c) {
 .db-empty{text-align:center;padding:30px;color:#78716c}
 .db-note{white-space:pre-line;font-weight:400}
 .db-link{color:inherit;text-decoration:underline;word-break:break-all}
+.db-platform-switcher {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e7e5e4;
+}
+
+.db-platform-switcher p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #57534e;
+    margin-bottom: 10px;
+}
+
+#db-platform-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.db-platform-btn {
+    padding: 8px 18px;
+    border: 1px solid #d6d3d1;
+    border-radius: 7px;
+    background: #fff;
+    color: #57534e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.db-platform-btn:hover {
+    border-color: #fd7e14;
+    color: #c2410c;
+    background: #fff7ed;
+}
+
+.db-platform-btn.active {
+    background: #fd7e14;
+    border-color: #fd7e14;
+    color: #fff;
+}
+
+.db-modal-content {
+    display: block !important;
+}
+
+.db-platform-switcher,
+.db-main-info,
+.db-contact-info {
+    width: 100%;
+    max-width: 100%;
+}
 </style>
 @endpush
 
@@ -355,7 +429,12 @@ $creators = collect($creators)->map(function ($c) {
 
             <div class="db-modal-content">
 
-                <section class="db-main-info">
+    <div class="db-platform-switcher" id="db-platform-switcher" hidden>
+        <p>Platform Accounts</p>
+        <div id="db-platform-buttons"></div>
+    </div>
+
+    <section class="db-main-info">
                     <h3>INFORMASI UTAMA</h3>
 
                     <div class="db-info-item">
@@ -572,64 +651,135 @@ document.addEventListener('DOMContentLoaded', function () {
         list.appendChild(item);
     }
 
-    function openDetail(row) {
-        const d = row.dataset;
+    function renderAccount(row) {
+    const d = row.dataset;
 
-        setDetail('detail-name', d.name);
-        setDetail('detail-platform', d.platform);
-        setDetail('detail-username', d.username);
+    setDetail('detail-name', d.name);
+    setDetail('detail-platform', d.platform);
+    setDetail('detail-username', '@' + d.username);
 
-        const link = document.getElementById('detail-link');
-        const url = safeUrl(d.link);
-        if (url) {
-            link.href = url;
-            link.textContent = url;
-        } else {
-            link.removeAttribute('href');
-            link.textContent = '-';
-        }
+    const link = document.getElementById('detail-link');
+    const url = safeUrl(d.link);
 
-        setDetail('detail-followers', d.followers ? Number(d.followers).toLocaleString('id-ID') : '');
-        setDetail('detail-tier', d.tier);
-        setDetail('detail-gender', d.gender);
-        setDetail('detail-location', d.location);
-        setDetail('detail-er', d.er);
-        setDetail('detail-birth', [clean(d.birth), clean(d.age) ? '(' + d.age + ' th)' : ''].filter(Boolean).join(' '));
-        setDetail('detail-cat1', joinParts(d.cat1Main, d.cat1Sub));
-        setDetail('detail-cat2', joinParts(d.cat2Main, d.cat2Sub));
-        setDetail('detail-input-date', d.inputDate);
-        setDetail('detail-source', d.source);
-        setDetail('detail-relation', [clean(d.relation), clean(d.relationId) ? '(ID ' + d.relationId + ')' : ''].filter(Boolean).join(' '));
-        setDetail('detail-note', d.note);
-
-        setDetail('detail-cp', d.cp);
-        setDetail('detail-phone', d.phone);
-
-        const list = document.getElementById('detail-ratecard');
-        list.replaceChildren();
-
-        let ratecard = {};
-        try {
-            ratecard = JSON.parse(d.ratecard || '{}');
-        } catch (error) {
-            ratecard = {};
-        }
-
-        const entries = Object.entries(ratecard).filter(([, price]) => price !== null && price !== '');
-        entries.forEach(([label, price]) => addRateRow(list, label, rupiah(price)));
-        if (!entries.length) addRateRow(list, 'Ratecard', '-');
-
-        setDetail('detail-rate-note', d.rateNote);
-
-        modal.hidden = false;
+    if (url) {
+        link.href = url;
+        link.textContent = url;
+    } else {
+        link.removeAttribute('href');
+        link.textContent = '-';
     }
 
-    document.querySelectorAll('[data-detail]').forEach(button => {
-        button.addEventListener('click', function () {
-            openDetail(this.closest('tr'));
-        });
+    setDetail('detail-followers', d.followers
+        ? Number(d.followers).toLocaleString('id-ID')
+        : ''
+    );
+
+    setDetail('detail-tier', d.tier);
+    setDetail('detail-gender', d.gender);
+    setDetail('detail-location', d.location);
+    setDetail('detail-er', d.er);
+
+    setDetail(
+        'detail-birth',
+        [clean(d.birth), clean(d.age) ? '(' + d.age + ' th)' : '']
+            .filter(Boolean).join(' ')
+    );
+
+    setDetail('detail-cat1', joinParts(d.cat1Main, d.cat1Sub));
+    setDetail('detail-cat2', joinParts(d.cat2Main, d.cat2Sub));
+    setDetail('detail-input-date', d.inputDate);
+    setDetail('detail-source', d.source);
+
+    setDetail(
+        'detail-relation',
+        [clean(d.relation), clean(d.relationId) ? '(ID ' + d.relationId + ')' : '']
+            .filter(Boolean).join(' ')
+    );
+
+    setDetail('detail-note', d.note);
+    setDetail('detail-cp', d.cp);
+    setDetail('detail-phone', d.phone);
+
+    const list = document.getElementById('detail-ratecard');
+    list.replaceChildren();
+
+    let ratecard = {};
+
+    try {
+        ratecard = JSON.parse(d.ratecard || '{}');
+    } catch (error) {
+        ratecard = {};
+    }
+
+    const entries = Object.entries(ratecard)
+        .filter(([, price]) => price !== null && price !== '');
+
+    entries.forEach(([label, price]) => {
+        addRateRow(list, label, rupiah(price));
     });
 
+    if (!entries.length) {
+        addRateRow(list, 'Ratecard', '-');
+    }
+
+    setDetail('detail-rate-note', d.rateNote);
+}
+
+
+function openDetail(row) {
+    const relationId = row.dataset.relationId;
+
+    const relatedRows = relationId
+        ? rows.filter(candidate =>
+            candidate.dataset.relationId === relationId
+        )
+        : [row];
+
+    const switcher = document.getElementById('db-platform-switcher');
+    const buttonsContainer = document.getElementById('db-platform-buttons');
+
+    buttonsContainer.replaceChildren();
+
+    if (relatedRows.length > 1) {
+        switcher.hidden = false;
+
+        relatedRows.forEach(account => {
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'db-platform-btn';
+            button.textContent = account.dataset.platform;
+
+            if (account === row) {
+                button.classList.add('active');
+            }
+
+            button.addEventListener('click', function () {
+                buttonsContainer.querySelectorAll('.db-platform-btn')
+                    .forEach(btn => btn.classList.remove('active'));
+
+                button.classList.add('active');
+
+                renderAccount(account);
+            });
+
+            buttonsContainer.appendChild(button);
+        });
+    } else {
+        switcher.hidden = true;
+    }
+
+    renderAccount(row);
+
+    modal.hidden = false;
+}
+
+document.querySelectorAll('[data-detail]').forEach(button => {
+  
+    button.addEventListener('click', function () {
+        openDetail(this.closest('tr'));
+    });
+});
     document.getElementById('db-close').addEventListener('click', closeModal);
     document.getElementById('db-close-footer').addEventListener('click', closeModal);
 
