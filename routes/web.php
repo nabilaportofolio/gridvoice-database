@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -10,18 +9,17 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DatabaseController;
 
-
+// Home
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
 Route::view('/frontend-test', 'frontend-test');
 
-
+// Login
 Route::view('/login', 'auth.login')->name('login');
 
 Route::post('/login', function (Request $request) {
-
     $credentials = $request->validate([
         'username' => ['required', 'string'],
         'password' => ['required', 'string'],
@@ -36,20 +34,20 @@ Route::post('/login', function (Request $request) {
     return back()->with('error', 'Username atau password salah.');
 });
 
-
+// Register
 Route::view('/register', 'auth.register')->name('register');
 
 Route::post('/register', [RegisterController::class, 'store'])
     ->name('register.store');
 
-
+// Forgot Password
 Route::view('/forgot-password', 'auth.forgot-password')
     ->name('password.request');
 
 Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
     ->name('password.email');
 
-
+// Reset Password
 Route::get('/reset-password/{token}', function (string $token) {
     return view('auth.reset-password', [
         'token' => $token,
@@ -60,7 +58,7 @@ Route::get('/reset-password/{token}', function (string $token) {
 Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
     ->name('password.update');
 
-
+// Logout
 Route::post('/logout', function (Request $request) {
     Auth::logout();
 
@@ -70,18 +68,27 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('login');
 });
 
-
+// Login Preview
 Route::redirect('/login-preview', '/login');
 
+// Dashboard
 Route::view('/dashboard-preview', 'dashboard.index')
+    ->name('dashboard.preview')
     ->middleware('auth');
 
-
+// Database
 Route::get('/database', [DatabaseController::class, 'index'])
     ->name('database.index')
     ->middleware('auth');
 
-
+// Profile
 Route::view('/profile-preview', 'profile.index')
     ->name('profile.preview')
     ->middleware('auth');
+
+// User Management - Local Development
+if (app()->environment('local')) {
+    Route::view('/users-preview', 'users.index')
+        ->name('users.preview')
+        ->middleware('auth');
+}
