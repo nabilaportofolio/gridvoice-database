@@ -59,6 +59,7 @@
     </div>
     <h3>Ratecard <small>(Rp)</small></h3>
     <div class="ge-grid" id="ge-ratecard"></div>
+    <div class="ge-grid"><label class="ge-full">Notes <small>(optional)</small><textarea name="notes" rows="3" maxlength="500" placeholder="Add a note"></textarea></label></div>
     <footer><button type="button" class="gv-secondary" data-close>Cancel</button><button class="gv-primary" value="save">Submit</button></footer>
 </form></dialog>
 
