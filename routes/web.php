@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\DatabaseController;
+
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -15,7 +17,7 @@ Route::get('/', function () {
 
 Route::view('/frontend-test', 'frontend-test');
 
-// Login
+
 Route::view('/login', 'auth.login')->name('login');
 
 Route::post('/login', function (Request $request) {
@@ -34,20 +36,20 @@ Route::post('/login', function (Request $request) {
     return back()->with('error', 'Username atau password salah.');
 });
 
-// Register
+
 Route::view('/register', 'auth.register')->name('register');
 
 Route::post('/register', [RegisterController::class, 'store'])
     ->name('register.store');
 
-// Forgot Password
+
 Route::view('/forgot-password', 'auth.forgot-password')
     ->name('password.request');
 
 Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
     ->name('password.email');
 
-// Reset Password
+
 Route::get('/reset-password/{token}', function (string $token) {
     return view('auth.reset-password', [
         'token' => $token,
@@ -58,7 +60,7 @@ Route::get('/reset-password/{token}', function (string $token) {
 Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
     ->name('password.update');
 
-// Logout
+
 Route::post('/logout', function (Request $request) {
     Auth::logout();
 
@@ -68,16 +70,17 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('login');
 });
 
-// Preview
+
 Route::redirect('/login-preview', '/login');
 
 Route::view('/dashboard-preview', 'dashboard.index')
     ->middleware('auth');
 
-// Database
-Route::view('/database', 'database.index')
+
+Route::get('/database', [DatabaseController::class, 'index'])
     ->name('database.index')
     ->middleware('auth');
+
 
 Route::view('/profile-preview', 'profile.index')
     ->name('profile.preview')
