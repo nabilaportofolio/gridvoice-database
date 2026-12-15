@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -8,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\DatabaseController;
 
 // Home
 Route::get('/', function () {
@@ -21,14 +21,12 @@ Route::view('/login', 'auth.login')
     ->name('login');
 
 Route::post('/login', function (Request $request) {
-
     $credentials = $request->validate([
         'username' => ['required', 'string'],
         'password' => ['required', 'string'],
     ]);
 
     if (Auth::attempt($credentials)) {
-
         $request->session()->regenerate();
 
         return redirect('/dashboard-preview');
@@ -58,12 +56,10 @@ Route::post(
 
 // Reset Password
 Route::get('/reset-password/{token}', function (string $token) {
-
     return view('auth.reset-password', [
         'token' => $token,
         'email' => request()->query('email'),
     ]);
-
 })->name('password.reset');
 
 Route::post(
@@ -73,15 +69,12 @@ Route::post(
 
 // Logout
 Route::post('/logout', function (Request $request) {
-
     Auth::logout();
 
     $request->session()->invalidate();
-
     $request->session()->regenerateToken();
 
     return redirect()->route('login');
-
 });
 
 // Login Preview
@@ -99,7 +92,7 @@ Route::middleware('auth')->group(function () {
         ->name('entry.preview');
 
     // Database
-    Route::view('/database', 'database.index')
+    Route::get('/database', [DatabaseController::class, 'index'])
         ->name('database.index');
 
     // Profile
@@ -108,10 +101,8 @@ Route::middleware('auth')->group(function () {
 
     // User Management
     if (app()->environment('local')) {
-
         Route::view('/users-preview', 'users.index')
             ->name('users.preview');
-
     }
 
 });

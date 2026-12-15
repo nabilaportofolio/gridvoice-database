@@ -180,6 +180,7 @@ function openPlatform(d, index) {
   $('#ge-platform-who').textContent = d.name + (existing ? '' : ' · each platform can be added once');
   pfForm.elements.username.value = existing?.username || '';
   pfForm.elements.followers.value = existing?.followers ?? '';
+  pfForm.elements.notes.value = existing?.notes || '';
   $('#ge-tier').value = existing?.tier || '';
   drawRatecard(options[0], existing?.rates);
   $('#ge-platform').showModal();
@@ -189,7 +190,7 @@ pfForm.addEventListener('submit', e => {
   if (!validate(pfForm)) return e.preventDefault();
   const { d, index } = platformCtx, fd = new FormData(pfForm), rates = {};
   for (const [k, v] of fd) if (k.startsWith('rate:') && v !== '') rates[k.slice(5)] = Number(v);
-  const item = { platform: $('#ge-platform-select').value, username: fd.get('username'), followers: Number(fd.get('followers')), tier: $('#ge-tier').value, rates };
+  const item = { platform: $('#ge-platform-select').value, username: fd.get('username'), followers: Number(fd.get('followers')), tier: $('#ge-tier').value, rates, notes: (fd.get('notes') || '').trim() };
   if (index == null) d.platforms.push(item); else d.platforms[index] = item;
   d.updated = today(); toast(`${item.platform} saved for ${d.name}.`); render();
 });
