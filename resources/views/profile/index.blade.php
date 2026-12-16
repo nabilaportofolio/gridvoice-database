@@ -25,7 +25,7 @@
                 <div><dt>Email</dt><dd>giacomo@gmail.com</dd></div>
                 <div><dt>Privileges</dt><dd><label class="gv-account-access"><input type="radio" name="profilePrivileges" value="entry" checked disabled> Entry</label></dd></div>
             </dl>
-            <div class="gv-account-notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p>Only your password can be changed here. Contact your administrator to update other account information.</p></div>
+
         </section>
         <section class="gv-account-panel gv-account-security" aria-labelledby="gv-account-security">
             <div class="gv-account-section-top"><span class="gv-account-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
