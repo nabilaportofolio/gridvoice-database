@@ -27,7 +27,7 @@ Route::post('/login', function (Request $request) {
         'password' => ['required', 'string'],
     ]);
 
-    if (Auth::attempt($credentials)) {
+    if (Auth::attempt($credentials + ['is_active' => true])) {
         $request->session()->regenerate();
 
         return redirect('/dashboard-preview');

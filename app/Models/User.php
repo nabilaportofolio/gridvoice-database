@@ -2,50 +2,61 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * User aplikasi KOL: password tersimpan di kolom password_hash,
+ * role lewat role_id, nonaktif ditandai is_active = 0.
+ */
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $table = 'users';
+
     protected $fillable = [
-    'name',
-    'username',
-    'email',
-    'role',
-    'password',
-];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
+        'role_id',
+        'username',
+        'email',
+        'password_hash',
+        'nama_lengkap',
+        'is_active',
+        'last_login_at',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $hidden = [
+        'password_hash',
+    ];
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    /** Laravel membaca hash password dari sini, bukan kolom password. */
+    public function getAuthPassword(): string
+    {
+        return $this->password_hash;
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    public function hasPermission(string $code): bool
+    {
+        if ($this->role?->role_name === 'super_admin') {
+            return true;
+        }
+
+        return $this->role !== null
+            && $this->role->permissions()->where('permission_code', $code)->exists();
     }
 }
