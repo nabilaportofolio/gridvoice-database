@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DatabaseController;
+use App\Http\Controllers\DashboardController;
 
 // Home
 Route::get('/', function () {
@@ -26,7 +27,7 @@ Route::post('/login', function (Request $request) {
         'password' => ['required', 'string'],
     ]);
 
-    if (Auth::attempt($credentials)) {
+    if (Auth::attempt($credentials + ['is_active' => true])) {
         $request->session()->regenerate();
 
         return redirect('/dashboard-preview');
@@ -84,7 +85,7 @@ Route::redirect('/login-preview', '/login');
 Route::middleware('auth')->group(function () {
 
     // Dashboard
-    Route::view('/dashboard-preview', 'dashboard.index')
+    Route::get('/dashboard-preview', [DashboardController::class, 'index'])
         ->name('dashboard.preview');
 
     // Entry Data
