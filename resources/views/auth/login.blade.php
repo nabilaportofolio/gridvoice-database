@@ -405,7 +405,6 @@
 
         <div class="links">
     <a href="{{ route('password.request') }}">I forgot my password</a>
-    <a href="{{ route('register') }}">Register a new access</a>
 </div>
 
     </div>
