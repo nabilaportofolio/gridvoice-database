@@ -48,7 +48,7 @@ class CreatorDirectory
             'rate_video_post' => 'Video Post',
             'rate_carousel_post' => 'Carousel',
         ]],
-        'data_x' => ['X', 'twitter', [
+        'data_x' => ['X', 'x', [
             'rate_1x_thread' => '1x Thread',
             'rate_multiple_thread' => 'Multiple Thread',
             'rate_text_photo' => 'Text + Photo',
