@@ -44,11 +44,11 @@
                     aria-expanded="false"
                     aria-controls="gv-profile-menu">
 
-                <span class="gv-avatar">GG</span>
+                <span class="gv-avatar">{{ collect(explode(' ', auth()->user()->nama_lengkap ?: auth()->user()->username))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span>
 
                 <span class="gv-profile-copy">
-                    <strong>Giacomo Guilizzoni</strong>
-                    <small>Entry access</small>
+                    <strong>{{ auth()->user()->nama_lengkap ?: auth()->user()->username }}</strong>
+                    <small>{{ auth()->user()->role?->role_name }}</small>
                 </span>
 
                 <svg class="gv-chevron">

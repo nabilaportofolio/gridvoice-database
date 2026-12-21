@@ -1,223 +1,326 @@
-// Entry Data page — frontend preview only. Data lives in memory (no backend yet).
 (() => {
-const $ = s => document.querySelector(s), today = () => new Date().toLocaleDateString('en-GB').replaceAll('/', '-');
-const RATECARD = {
-  Instagram: ['IG Story + Tap link', 'IG Feed', 'IG Story'],
-  TikTok: ['TT Video', 'TT Video + Yellow Cart', 'Boost Ads', 'Owning', 'Live Stream', 'Live Exclusive', 'Collab post'],
-  X: ['Text Only', 'Thread', 'Text + Photo', 'Text + Video'],
-  YouTube: ['Paid Partnership', 'Tap In', 'Product Placement', 'Running Text', 'Superimpose', 'YouTube Short', 'Adlips', 'Product Usage', 'Squize Frame'],
-};
-const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, I_PLUS = svg('<path d="M12 5v14M5 12h14"/>'), I_TRASH = svg('<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>'), I_UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>');
-const LOGO = { Instagram: 'bi-instagram', TikTok: 'bi-tiktok', X: 'bi-twitter-x', YouTube: 'bi-youtube' };
-const fmt = n => Number(n).toLocaleString('id-ID');
-const TIERS = [[1e6, 'Mega'], [8e5, 'Macro High'], [4e5, 'Macro Middle'], [1e5, 'Macro Low'], [5e4, 'Micro High'], [1e4, 'Micro Low'], [1e3, 'Nano']];
-const tierOf = n => n === '' || isNaN(n) ? '' : (TIERS.find(([min]) => n >= min) || [0, 'Below Nano'])[1];
-// Country → province → city. Main cities per province; replace with full data from the backend later.
-const LOCATIONS = {
-  Indonesia: {
-    'Aceh': ['Banda Aceh', 'Sabang', 'Langsa', 'Lhokseumawe', 'Subulussalam'],
-    'Sumatera Utara': ['Medan', 'Binjai', 'Pematangsiantar', 'Tebing Tinggi', 'Tanjungbalai', 'Sibolga', 'Padangsidimpuan', 'Gunungsitoli'],
-    'Sumatera Barat': ['Padang', 'Bukittinggi', 'Payakumbuh', 'Padang Panjang', 'Pariaman', 'Sawahlunto', 'Solok'],
-    'Riau': ['Pekanbaru', 'Dumai'], 'Kepulauan Riau': ['Batam', 'Tanjungpinang'], 'Jambi': ['Jambi', 'Sungai Penuh'],
-    'Sumatera Selatan': ['Palembang', 'Lubuklinggau', 'Pagar Alam', 'Prabumulih'], 'Kepulauan Bangka Belitung': ['Pangkalpinang'],
-    'Bengkulu': ['Bengkulu'], 'Lampung': ['Bandar Lampung', 'Metro'],
-    'DKI Jakarta': ['Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur', 'Kepulauan Seribu'],
-    'Jawa Barat': ['Bandung', 'Bekasi', 'Bogor', 'Cimahi', 'Cirebon', 'Depok', 'Sukabumi', 'Tasikmalaya', 'Banjar'],
-    'Banten': ['Serang', 'Cilegon', 'Tangerang', 'Tangerang Selatan'],
-    'Jawa Tengah': ['Semarang', 'Surakarta', 'Magelang', 'Salatiga', 'Pekalongan', 'Tegal'],
-    'DI Yogyakarta': ['Yogyakarta', 'Sleman', 'Bantul', 'Kulon Progo', 'Gunungkidul'],
-    'Jawa Timur': ['Surabaya', 'Malang', 'Batu', 'Kediri', 'Blitar', 'Madiun', 'Mojokerto', 'Pasuruan', 'Probolinggo'],
-    'Bali': ['Denpasar', 'Badung', 'Gianyar', 'Tabanan', 'Buleleng'],
-    'Nusa Tenggara Barat': ['Mataram', 'Bima'], 'Nusa Tenggara Timur': ['Kupang'],
-    'Kalimantan Barat': ['Pontianak', 'Singkawang'], 'Kalimantan Tengah': ['Palangka Raya'], 'Kalimantan Selatan': ['Banjarmasin', 'Banjarbaru'],
-    'Kalimantan Timur': ['Samarinda', 'Balikpapan', 'Bontang'], 'Kalimantan Utara': ['Tarakan'],
-    'Sulawesi Utara': ['Manado', 'Bitung', 'Tomohon', 'Kotamobagu'], 'Gorontalo': ['Gorontalo'], 'Sulawesi Tengah': ['Palu'],
-    'Sulawesi Barat': ['Mamuju'], 'Sulawesi Selatan': ['Makassar', 'Parepare', 'Palopo'], 'Sulawesi Tenggara': ['Kendari', 'Baubau'],
-    'Maluku': ['Ambon', 'Tual'], 'Maluku Utara': ['Ternate', 'Tidore Kepulauan'],
-    'Papua': ['Jayapura'], 'Papua Barat': ['Manokwari'], 'Papua Barat Daya': ['Sorong'], 'Papua Selatan': ['Merauke'],
-    'Papua Tengah': ['Nabire'], 'Papua Pegunungan': ['Wamena'],
-  },
-  Malaysia: { 'Kuala Lumpur': ['Kuala Lumpur'], 'Selangor': ['Shah Alam', 'Petaling Jaya', 'Subang Jaya'], 'Johor': ['Johor Bahru'], 'Penang': ['George Town'] },
-  Singapore: { 'Singapore': ['Singapore'] },
-  Lainnya: { 'Lainnya': ['Lainnya'] },
-};
-// Category → subcategory, from the KOL category sheet (Sheet3).
-const CATEGORIES = {
-  "Beauty": ["Make Up", "Skincare", "Art Make Up", "Hair & Nails", "Fragrance"],
-  "Fashion": ["OOTD & Streetwear", "Modest / Hijab", "Luxury", "Sneakers", "Local & Thrift"],
-  "Lifestyle": ["Daily Life", "Halal Lifestyle", "Vloggers", "Challenge", "Couple", "Fun", "Home Living", "Aesthetic"],
-  "Sport": ["Sepak Bola", "Renang", "Basket", "Volley", "Tenis", "Golf", "Runner", "Extreme Sport", "Gym & Fitness", "Badminton / Padel", "Sport Riviewer"],
-  "Otomotif": ["Motor", "Mobil", "Bus / Truck", "Electric Vehicle", "Otomotif Riviewer"],
-  "Technology": ["Tech Reviewer", "HP", "Laptop", "PC & Setup", "AI & Software"],
-  "Gaming": ["Gamers", "Esports", "Game Streamer"],
-  "Finance": ["Syariah", "Investasi", "Insurance", "Financial Planner", "KPR", "Personal Finance"],
-  "Moms & Parenting": ["Parenting", "Mom Lifestyle", "Pregnancy / Maternity", "Baby & Toddler"],
-  "Family": ["Family Vlog", "Kids"],
-  "Travel": ["Domestic", "International", "Backpacker", "Staycation & Hotel"],
-  "Foodies": ["Reviewer", "Mukbang", "Resep / Masak", "Coffee Enthusiast", "Baking & Pastry"],
-  "Health": ["Nutritionist", "Healthy Lifestyle", "Apoteker / Farmasi", "Herbal", "Perawat", "Fisioterapi", "Mental Health"],
-  "Dokter": ["Kecantikan", "Sp Anak", "Dokter Gigi", "Kandungan / Obgyn", "Sp Jantung", "Sp Ortopedi", "Dokter Umum"],
-  "Musician": ["Solois", "Group", "DJ / Producer"],
-  "Comedy": ["Drama Comedy", "Stand Up Comedy", "Parody & Sketch"],
-  "Selebriti": ["Aktris", "Aktor", "Presenter / Host", "Influencer"],
-  "Business": ["CEO / Owner", "Entrepreneur", "UMKM", "Digital Marketing"],
-  "Arts & Hobby": ["Fotographer", "Videographer", "Film Maker", "DIY", "Illustration", "Pets & Animals", "Books & Literature", "Plants & Gardening"],
-  "Pro / Expertise": ["HRD", "Digital Enthusiast", "Law / Legal", "Architect & Interior"],
-  "Education": ["Education", "Motivation", "Language Learning", "Study Tips"],
-  "Media": ["Publisher", "Agregator", "Region Base", "Community", "Journalist", "Podcast"],
-  "Property": ["Real Estate Review", "Interior Design"],
-};
+  'use strict';
+  const D = window.GridVoiceEntryData;
+  if (!D) return;
+  const $ = s => document.querySelector(s);
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+  const BASE = location.pathname.startsWith('/public/') ? '/public' : '';
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = n => n === null || n === undefined ? '-' : Number(n).toLocaleString('id-ID');
+  const tierOf = n => n === '' || n === null || isNaN(n) ? '' :
+    (n >= 1e6 ? 'Mega' : n >= 1e5 ? 'Macro' : n >= 1e4 ? 'Micro' : 'Nano');
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const I_PLUS = svg('<path d="M12 5v14M5 12h14"/>');
+  const I_TRASH = svg('<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>');
+  const I_UNDO = svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>');
+  const LOGO = { instagram: 'bi-instagram', tiktok: 'bi-tiktok', x: 'bi-twitter-x', youtube: 'bi-youtube', thread: 'bi-threads' };
 
-const sample = (id, name, type, created, platforms = [], active = true) => ({ id, name, type, created, updated: '23-03-2025', active, dob: '1998-03-23', gender: 'Laki-laki', country: 'Indonesia', province: 'DKI Jakarta', city: 'Jakarta Selatan', cpName: '', cpPhone: '', cpEmail: '', cat1: 'Beauty', sub1: 'Make Up', cat2: '', sub2: '', platforms });
-const pf = (platform, username, followers) => ({ platform, username, followers, tier: tierOf(followers), rates: {} });
-const SAMPLE = [
-  sample(1, 'Marco Botton', 'KOL', '23-03-2025'),
-  sample(2, 'Valerie Liberty', 'KOS', '25-05-2025', [pf('YouTube', '@valerie.yt', 150000), pf('Instagram', '@valerie', 82000)]),
-  sample(3, 'Guido Guilizzoni', 'Affiliate', '25-05-2025', [pf('YouTube', '@guido', 320000), pf('X', '@guido', 12000), pf('Instagram', '@guido.ig', 45000), pf('TikTok', '@guido.tt', 990000)]),
-  sample(4, 'Mariah Maclachlan', 'Buzzer', '25-05-2025', [pf('TikTok', '@mariah', 5400)]),
-  sample(5, 'Alexander Pierce', 'Celebrity', '25-05-2025', [pf('YouTube', '@alex', 1250000), pf('Instagram', '@alex', 2100000)]),
-  sample(6, 'Nadia Putri', 'KOL', '02-06-2025', [pf('Instagram', '@nadiaputri', 61000)]),
-  sample(7, 'Sarah Connor', 'KOS', '12-02-2025', [pf('Instagram', '@sarah', 9000)], false),
-];
-// Demo storage: keeps changes in this browser (localStorage) so a refresh does not lose them.
-// When the backend is ready, replace load()/save() with API calls to the database.
-const STORE_KEY = 'gridvoice-entry-demo';
-const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } };
-const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {} };
-let data = load() || structuredClone(SAMPLE);
-let tab = 'active', page = 1, sort = { key: 'created', dir: 'desc' }, editing = null, platformCtx = null;
-let PER_PAGE = 10;
-const dv = d => d.split('-').reverse().join(''); // DD-MM-YYYY → YYYYMMDD for sorting
-const toast = msg => { const t = $('#gv-toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3500); };
-const fill = (sel, list, placeholder) => sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + list.map(v => `<option>${v}</option>`).join('');
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let data = D.talents.slice();
+  let tab = 'active', page = 1, sort = { key: 'created', dir: 'desc' };
+  let editing = null, platformCtx = null, PER_PAGE = 10;
 
-function render() {
-  save();
-  const q = $('#ge-search').value.trim().toLowerCase(), type = $('#ge-filter').value;
-  const rows = data.filter(d => d.active === (tab === 'active') && d.name.toLowerCase().includes(q) && (!type || d.type === type))
-    .sort((a, b) => (sort.key === 'name' ? a.name.localeCompare(b.name) : dv(a[sort.key]).localeCompare(dv(b[sort.key])) || a.id - b.id) * (sort.dir === 'asc' ? 1 : -1));
-  const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)); page = Math.min(page, pages);
-  const shown = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  $('#ge-rows').innerHTML = shown.map(d => `<tr><td><button type="button" class="ge-name" data-edit="${d.id}">${esc(d.name)}</button></td><td>${d.type}</td><td>${d.created}</td><td>${d.updated}</td><td class="ge-right"><span class="ge-actions">${
-    d.platforms.map((p, i) => `<button type="button" class="ge-pf" data-p="${p.platform}" data-pf="${d.id}:${i}" title="${p.platform} · ${esc(p.username)} · ${fmt(p.followers)} followers · ${p.tier} — click to edit" aria-label="Edit ${p.platform} for ${esc(d.name)}"><i class="bi ${LOGO[p.platform]}" aria-hidden="true"></i></button>`).join('')}${
-    d.active ? (d.platforms.length < 4 ? `<button type="button" class="ge-icon" data-add="${d.id}" title="Add platform" aria-label="Add platform for ${esc(d.name)}">${I_PLUS}</button>` : '') + `<button type="button" class="ge-icon danger" data-del="${d.id}" title="Move to inactive" aria-label="Delete ${esc(d.name)}">${I_TRASH}</button>`
-      : `<button type="button" class="ge-icon" data-restore="${d.id}" title="Restore" aria-label="Restore ${esc(d.name)}">${I_UNDO}</button>`}</span></td></tr>`).join('')
-    || '<tr class="ge-empty"><td colspan="5">No entries found.</td></tr>';
-  $('#ge-new').hidden = tab !== 'active'; // new entries always go to Active
-  $('#ge-count-active').textContent = data.filter(d => d.active).length;
-  $('#ge-count-inactive').textContent = data.filter(d => !d.active).length;
-  $('#ge-info').textContent = rows.length ? `Showing ${(page - 1) * PER_PAGE + 1}–${(page - 1) * PER_PAGE + shown.length} of ${rows.length}` : '';
-  document.querySelectorAll('[data-sort]').forEach(b => b.querySelector('.ge-arrow').textContent = b.dataset.sort === sort.key ? (sort.dir === 'asc' ? '▲' : '▼') : '');
-  $('#ge-pages').innerHTML = `<button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''} aria-label="Previous">‹</button>` +
-    Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('') +
-    `<button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''} aria-label="Next">›</button>`;
-}
+  async function api(method, url, body) {
+    const res = await fetch(BASE + url, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const first = json.errors ? Object.values(json.errors)[0]?.[0] : null;
+      throw new Error(first || json.message || ('Gagal (' + res.status + ')'));
+    }
+    return json;
+  }
 
-// Inline validation: error under the field (13px red), not a browser popup.
-function validate(form) {
-  let ok = true;
-  form.querySelectorAll('.ge-err').forEach(e => e.remove());
-  form.querySelectorAll('input:not([readonly]), select').forEach(el => {
-    el.removeAttribute('aria-invalid');
-    if (el.disabled || el.checkValidity()) return;
-    ok = false; el.setAttribute('aria-invalid', 'true');
-    const m = document.createElement('small'); m.className = 'ge-err';
-    m.textContent = el.validity.valueMissing ? 'This field is required' : el.validity.typeMismatch ? 'Invalid email format' : el.validationMessage;
-    el.after(m);
+  const toast = msg => {
+    const t = $('#gv-toast');
+    if (!t) return;
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.hidden = true, 3500);
+  };
+
+  const upsert = talent => {
+    const i = data.findIndex(d => d.id === talent.id);
+    if (i >= 0) data[i] = talent; else data.unshift(talent);
+  };
+
+  // Filter platform
+  $('#ge-filter').innerHTML = '<option value="">All platforms</option>' +
+    D.platforms.map(p => `<option value="${p.enum}">${esc(p.label)}</option>`).join('');
+
+  function render() {
+    $('#ge-count-active').textContent = data.filter(d => d.is_active).length;
+    $('#ge-count-inactive').textContent = data.filter(d => !d.is_active).length;
+    const q = $('#ge-search').value.trim().toLowerCase(), pf = $('#ge-filter').value;
+    let rows = data.filter(d => d.is_active === (tab === 'active') &&
+      d.nama.toLowerCase().includes(q) &&
+      (!pf || d.platforms.some(p => p.platform === pf)));
+    const key = sort.key === 'name' ? 'nama' : sort.key === 'created' ? 'created_at' : 'updated_at';
+    rows.sort((a, b) => (sort.dir === 'asc' ? 1 : -1) *
+      String(a[key] || '').localeCompare(String(b[key] || '')));
+    const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+    page = Math.min(page, pages);
+    const shown = rows.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    $('#ge-rows').innerHTML = shown.map(d => `<tr><td><button type="button" class="ge-name" data-edit="${d.id}">${esc(d.nama)}</button></td><td>${d.platforms.map(p => esc(p.label)).join(', ') || '—'}</td><td>${esc(d.created_at || '-')}</td><td>${esc(d.updated_at || '-')}</td><td class="ge-right"><span class="ge-actions">${
+      d.platforms.map(p => `<button type="button" class="ge-pf" data-p="${p.platform}" data-pf="${d.id}:${p.platform}" title="${esc(p.label)} · @${esc(p.username)} · ${fmt(p.followers)} followers — click to edit" aria-label="Edit ${esc(p.label)} for ${esc(d.nama)}"><i class="bi ${LOGO[p.platform] || ''}" aria-hidden="true"></i></button>`).join('')}${
+      d.is_active
+        ? (D.canUpdate && d.platforms.length < D.platforms.length ? `<button type="button" class="ge-icon" data-add="${d.id}" title="Add platform" aria-label="Add platform for ${esc(d.nama)}">${I_PLUS}</button>` : '')
+          + (D.canDelete ? `<button type="button" class="ge-icon danger" data-del="${d.id}" title="Move to inactive" aria-label="Deactivate ${esc(d.nama)}">${I_TRASH}</button>` : '')
+        : (D.canDelete ? `<button type="button" class="ge-icon" data-restore="${d.id}" title="Restore" aria-label="Restore ${esc(d.nama)}">${I_UNDO}</button>` : '')
+    }</span></td></tr>`).join('') ||
+      '<tr><td colspan="5" class="ge-empty">Tidak ada talent.</td></tr>';
+    $('#ge-info').textContent = rows.length
+      ? `Showing ${(page - 1) * PER_PAGE + 1}–${Math.min(page * PER_PAGE, rows.length)} of ${rows.length} `
+      : '0 talent ';
+    document.querySelectorAll('[data-sort]').forEach(b =>
+      b.querySelector('.ge-arrow').textContent =
+        b.dataset.sort === sort.key ? (sort.dir === 'asc' ? '▲' : '▼') : '');
+    $('#ge-pages').innerHTML =
+      `<button type="button" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''} aria-label="Previous">‹</button>` +
+      Array.from({ length: pages }, (_, i) =>
+        `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('') +
+      `<button type="button" data-page="${page + 1}" ${page === pages ? 'disabled' : ''} aria-label="Next">›</button>`;
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    tab = b.dataset.tab; page = 1;
+    document.querySelectorAll('[data-tab]').forEach(x =>
+      x.setAttribute('aria-selected', String(x === b)));
+    render();
   });
-  if (!ok) form.querySelector('[aria-invalid=true]').focus();
-  return ok;
-}
+  $('#ge-search').addEventListener('input', () => { page = 1; render(); });
+  $('#ge-filter').addEventListener('change', () => { page = 1; render(); });
+  $('#ge-per').addEventListener('change', e => { PER_PAGE = Number(e.target.value); page = 1; render(); });
+  document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
+    if (sort.key === b.dataset.sort) sort.dir = sort.dir === 'asc' ? 'desc' : 'asc';
+    else sort = { key: b.dataset.sort, dir: 'asc' };
+    render();
+  });
+  $('#ge-pages').addEventListener('click', e => {
+    const b = e.target.closest('[data-page]');
+    if (b && !b.disabled) { page = Number(b.dataset.page); render(); }
+  });
 
-validate.clear = f => { f.querySelectorAll('.ge-err').forEach(e => e.remove()); f.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid')); };
+  // ---------- Dialog data dasar ----------
+  const ef = $('#ge-entry-form');
+  const fillOptions = (sel, items, placeholder) => {
+    sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') +
+      items.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
+  };
+  fillOptions($('#ge-country'), D.countries, 'Select country');
+  const indonesia = D.countries.find(c => c.name === 'Indonesia');
 
-// ---- Basic entry popup
-const ef = $('#ge-entry-form');
-fill($('#ge-country'), Object.keys(LOCATIONS));
-const provinces = () => LOCATIONS[$('#ge-country').value] || {};
-function syncCity(v) {
-  const cities = provinces()[$('#ge-province').value], city = $('#ge-city');
-  fill(city, cities || [], cities ? 'Select city' : 'Select province first');
-  city.disabled = !cities; if (v) city.value = v;
-}
-function syncProvince(v, cityValue) { fill($('#ge-province'), Object.keys(provinces()), 'Select province'); if (v) $('#ge-province').value = v; syncCity(cityValue); }
-$('#ge-country').addEventListener('change', () => syncProvince());
-$('#ge-province').addEventListener('change', () => syncCity());
-ef.querySelectorAll('[data-cat]').forEach(sel => {
-  fill(sel, Object.keys(CATEGORIES), 'Select category');
-  sel.addEventListener('change', () => fill(ef.elements[sel.dataset.cat], CATEGORIES[sel.value] || [], 'Select subcategory'));
-});
-function openEntry(d) {
-  editing = d; ef.reset(); validate.clear(ef); $('#ge-entry-title').textContent = d ? 'Edit entry' : 'Create new entry';
-  const v = d || { country: 'Indonesia' };
-  ef.elements.country.value = v.country; syncProvince(v.province, v.city);
-  ['cat1', 'cat2'].forEach(c => { ef.elements[c].value = v[c] || ''; ef.elements[c].dispatchEvent(new Event('change')); });
-  if (d) ['name', 'dob', 'gender', 'type', 'cpName', 'cpPhone', 'cpEmail', 'sub1', 'sub2'].forEach(k => ef.elements[k].value = d[k] || '');
-  $('#ge-entry').showModal();
-}
-ef.addEventListener('submit', e => {
-  if (e.submitter?.value !== 'save') return;
-  if (!validate(ef)) return e.preventDefault();
-  const v = Object.fromEntries(new FormData(ef));
-  if (editing) { Object.assign(editing, v, { updated: today() }); toast(`${v.name} updated.`); }
-  else { data.push({ ...v, id: Date.now(), active: true, created: today(), updated: today(), platforms: [] }); tab = 'active'; sort = { key: 'created', dir: 'desc' }; page = 1; $('#ge-search').value = ''; $('#ge-filter').value = ''; syncTabs(); toast(`${v.name} added. Use + to add their platforms.`); }
+  async function syncCity(provinceId, cityValue) {
+    const city = $('#ge-city');
+    if (!provinceId) { fillOptions(city, [], 'Select city'); city.disabled = true; return; }
+    city.disabled = false;
+    fillOptions(city, [], 'Loading…');
+    try {
+      const cities = await api('GET', '/entry/regions/' + provinceId);
+      fillOptions(city, cities, 'Select city');
+      if (cityValue) city.value = String(cityValue);
+    } catch { fillOptions(city, [], 'Select city'); }
+  }
+  function syncProvince(countryId, provinceValue, cityValue) {
+    const isIndonesia = indonesia && Number(countryId) === indonesia.id;
+    const prov = $('#ge-province');
+    prov.disabled = !isIndonesia;
+    fillOptions(prov, isIndonesia ? D.provinces : [], 'Select province');
+    if (provinceValue) prov.value = String(provinceValue);
+    syncCity(isIndonesia ? prov.value : '', cityValue);
+  }
+  $('#ge-country').addEventListener('change', e => syncProvince(e.target.value));
+  $('#ge-province').addEventListener('change', e => syncCity(e.target.value));
+
+  function openEntry(d) {
+    editing = d || null;
+    ef.reset();
+    $('#ge-entry-title').textContent = d ? 'Edit entry' : 'Create new entry';
+    ef.elements.name.value = d?.nama || '';
+    ef.elements.dob.value = d?.tanggal_lahir || '';
+    ef.elements.gender.value = d?.gender || '';
+    ef.elements.cpName.value = d?.cp_nama || '';
+    ef.elements.cpPhone.value = d?.cp_no_hp || '';
+    const countryId = d?.country_id || indonesia?.id || '';
+    $('#ge-country').value = countryId ? String(countryId) : '';
+    syncProvince(countryId, d?.province_id, d?.city_id);
+    $('#ge-entry').showModal();
+  }
+  $('#ge-new').onclick = () => openEntry(null);
+
+  ef.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cityId = $('#ge-city').value, provId = $('#ge-province').value, countryId = $('#ge-country').value;
+    const body = {
+      nama: ef.elements.name.value.trim(),
+      tanggal_lahir: ef.elements.dob.value || null,
+      gender: ef.elements.gender.value || null,
+      region_id: Number(cityId || provId || countryId) || null,
+      cp_nama: ef.elements.cpName.value.trim() || null,
+      cp_no_hp: ef.elements.cpPhone.value.trim() || null,
+    };
+    if (!body.nama) { toast('Nama wajib diisi.'); return; }
+    try {
+      const json = editing
+        ? await api('PUT', '/entry/' + editing.id, body)
+        : await api('POST', '/entry', body);
+      upsert(json.talent);
+      $('#ge-entry').close();
+      toast(editing ? 'Entry updated.' : 'Entry created. Tambahkan platform lewat tombol +.');
+      render();
+    } catch (err) { toast(err.message); }
+  });
+
+  // ---------- Dialog platform ----------
+  const pfForm = $('#ge-platform-form');
+  const platformSelect = $('#ge-platform-select');
+  platformSelect.innerHTML = D.platforms.map(p =>
+    `<option value="${p.enum}">${esc(p.label)}</option>`).join('');
+
+  function drawRatecard(enumName, rates = {}) {
+    const p = D.platforms.find(x => x.enum === enumName);
+    $('#ge-ratecard').innerHTML = (p?.rates || []).map(r =>
+      `<label>${esc(r.label)}<input name="rate_${r.column}" type="number" min="0" value="${rates[r.column] ?? ''}"></label>`).join('');
+  }
+
+  // Kategori: utama -> sub (sub wajib bila utama punya sub)
+  function fillMain(sel, value) {
+    sel.innerHTML = '<option value="">Select category</option>' +
+      D.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    if (value) sel.value = String(value);
+  }
+  function fillSub(mainSel, subSel, value) {
+    const main = D.categories.find(c => c.id === Number(mainSel.value));
+    subSel.innerHTML = '<option value="">Select subcategory</option>' +
+      (main?.subs || []).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    subSel.disabled = !main || main.subs.length === 0;
+    if (value) subSel.value = String(value);
+  }
+  pfForm.querySelectorAll('[data-cat]').forEach(sel =>
+    sel.addEventListener('change', () => fillSub(sel, pfForm.elements[sel.dataset.cat])));
+  fillMain(pfForm.elements.cat1); fillMain(pfForm.elements.cat2);
+  fillSub(pfForm.elements.cat1, pfForm.elements.sub1);
+  fillSub(pfForm.elements.cat2, pfForm.elements.sub2);
+
+  function setCategoryPair(mainSel, subSel, leafId) {
+    if (!leafId) { mainSel.value = ''; fillSub(mainSel, subSel); return; }
+    const main = D.categories.find(c => c.id === leafId || c.subs.some(s => s.id === leafId));
+    if (!main) { mainSel.value = ''; fillSub(mainSel, subSel); return; }
+    mainSel.value = String(main.id);
+    fillSub(mainSel, subSel, main.id === leafId ? '' : leafId);
+  }
+  const leafOf = (mainSel, subSel) => subSel.value || mainSel.value || null;
+
+  function openPlatform(talent, existing) {
+    platformCtx = { talent, existing: existing || null };
+    pfForm.reset();
+    $('#ge-platform-title').textContent = existing ? 'Edit platform' : 'Add platform';
+    $('#ge-platform-who').textContent = talent.nama;
+    const taken = talent.platforms.map(p => p.platform);
+    [...platformSelect.options].forEach(o =>
+      o.disabled = taken.includes(o.value) && o.value !== existing?.platform);
+    platformSelect.value = existing?.platform ||
+      D.platforms.find(p => !taken.includes(p.enum))?.enum || 'instagram';
+    platformSelect.disabled = Boolean(existing);
+    pfForm.elements.username.value = existing?.username || '';
+    pfForm.elements.link.value = existing?.link || '';
+    pfForm.elements.followers.value = existing?.followers ?? '';
+    pfForm.elements.er.value = existing?.er ?? '';
+    pfForm.elements.notes.value = existing?.catatan || '';
+    $('#ge-tier').value = tierOf(existing?.followers);
+    drawRatecard(platformSelect.value, existing?.rates || {});
+    setCategoryPair(pfForm.elements.cat1, pfForm.elements.sub1, existing?.category_ids?.[0]);
+    setCategoryPair(pfForm.elements.cat2, pfForm.elements.sub2, existing?.category_ids?.[1]);
+    $('#ge-platform').showModal();
+  }
+  platformSelect.addEventListener('change', () => drawRatecard(platformSelect.value));
+  $('#ge-followers').addEventListener('input', e => $('#ge-tier').value = tierOf(e.target.value));
+
+  pfForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const enumName = platformSelect.value;
+    const p = D.platforms.find(x => x.enum === enumName);
+    const rates = {};
+    (p?.rates || []).forEach(r => {
+      const v = pfForm.elements['rate_' + r.column]?.value;
+      rates[r.column] = v === '' || v === undefined ? null : Number(v);
+    });
+    const categoryIds = [
+      leafOf(pfForm.elements.cat1, pfForm.elements.sub1),
+      leafOf(pfForm.elements.cat2, pfForm.elements.sub2),
+    ].filter(Boolean).map(Number);
+    const body = {
+      platform: enumName,
+      username: pfForm.elements.username.value.trim(),
+      link: pfForm.elements.link.value.trim() || null,
+      followers: pfForm.elements.followers.value === '' ? null : Number(pfForm.elements.followers.value),
+      er: pfForm.elements.er.value === '' ? null : Number(pfForm.elements.er.value),
+      catatan: pfForm.elements.notes.value.trim() || null,
+      rates,
+      category_ids: categoryIds,
+    };
+    if (!body.username) { toast('Username wajib diisi.'); return; }
+    try {
+      const json = await api('POST', '/entry/' + platformCtx.talent.id + '/platform', body);
+      upsert(json.talent);
+      $('#ge-platform').close();
+      toast('Platform saved.');
+      render();
+    } catch (err) { toast(err.message); }
+  });
+
+  // ---------- Aksi baris + konfirmasi ----------
+  let confirmAction = null;
+  function confirm(title, text, fn) {
+    $('#ge-confirm-title').textContent = title;
+    $('#ge-confirm-text').textContent = text;
+    confirmAction = fn;
+    $('#ge-confirm').showModal();
+  }
+  $('#ge-confirm-ok').onclick = async () => {
+    const fn = confirmAction; confirmAction = null;
+    $('#ge-confirm').close();
+    if (fn) await fn();
+  };
+
+  $('#ge-rows').addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit]');
+    const add = e.target.closest('[data-add]');
+    const pf = e.target.closest('[data-pf]');
+    const del = e.target.closest('[data-del]');
+    const restore = e.target.closest('[data-restore]');
+    if (edit) {
+      const d = data.find(x => x.id === Number(edit.dataset.edit));
+      if (d) openEntry(d);
+    } else if (add) {
+      const d = data.find(x => x.id === Number(add.dataset.add));
+      if (d) openPlatform(d, null);
+    } else if (pf) {
+      const [id, enumName] = pf.dataset.pf.split(':');
+      const d = data.find(x => x.id === Number(id));
+      const existing = d?.platforms.find(p => p.platform === enumName);
+      if (d && existing) openPlatform(d, existing);
+    } else if (del || restore) {
+      const d = data.find(x => x.id === Number((del || restore).dataset.del || (del || restore).dataset.restore));
+      if (!d) return;
+      confirm(
+        del ? 'Move to inactive?' : 'Restore talent?',
+        d.nama,
+        async () => {
+          try {
+            const json = await api('POST', '/entry/' + d.id + '/toggle-active');
+            upsert(json.talent);
+            toast(del ? 'Talent deactivated.' : 'Talent restored.');
+            render();
+          } catch (err) { toast(err.message); }
+        });
+    }
+  });
+
+  document.querySelectorAll('[data-close]').forEach(b =>
+    b.addEventListener('click', () => b.closest('dialog')?.close()));
+
   render();
-});
-
-// ---- Platform popup (tier auto-fills from followers)
-const pfForm = $('#ge-platform-form');
-const drawRatecard = (platform, rates = {}) => $('#ge-ratecard').innerHTML = (RATECARD[platform] || []).map(r =>
-  `<label>${r}<input type="number" min="0" name="rate:${r}" value="${rates[r] ?? ''}" placeholder="0"></label>`).join('');
-$('#ge-platform-select').addEventListener('change', e => drawRatecard(e.target.value));
-$('#ge-followers').addEventListener('input', e => $('#ge-tier').value = tierOf(e.target.valueAsNumber));
-function openPlatform(d, index) {
-  const existing = d.platforms[index]; platformCtx = { d, index };
-  const used = d.platforms.map(p => p.platform), options = existing ? [existing.platform] : Object.keys(RATECARD).filter(p => !used.includes(p));
-  pfForm.reset(); validate.clear(pfForm); fill($('#ge-platform-select'), options);
-  $('#ge-platform-select').disabled = !!existing;
-  $('#ge-platform-title').textContent = existing ? `Edit ${existing.platform}` : 'Add platform';
-  $('#ge-platform-who').textContent = d.name + (existing ? '' : ' · each platform can be added once');
-  pfForm.elements.username.value = existing?.username || '';
-  pfForm.elements.followers.value = existing?.followers ?? '';
-  pfForm.elements.notes.value = existing?.notes || '';
-  $('#ge-tier').value = existing?.tier || '';
-  drawRatecard(options[0], existing?.rates);
-  $('#ge-platform').showModal();
-}
-pfForm.addEventListener('submit', e => {
-  if (e.submitter?.value !== 'save') return;
-  if (!validate(pfForm)) return e.preventDefault();
-  const { d, index } = platformCtx, fd = new FormData(pfForm), rates = {};
-  for (const [k, v] of fd) if (k.startsWith('rate:') && v !== '') rates[k.slice(5)] = Number(v);
-  const item = { platform: $('#ge-platform-select').value, username: fd.get('username'), followers: Number(fd.get('followers')), tier: $('#ge-tier').value, rates, notes: (fd.get('notes') || '').trim() };
-  if (index == null) d.platforms.push(item); else d.platforms[index] = item;
-  d.updated = today(); toast(`${item.platform} saved for ${d.name}.`); render();
-});
-
-// ---- Confirm popup (delete → inactive, restore)
-let confirmAction;
-function ask(title, text, action, danger) { const ok = $('#ge-confirm-ok'); ok.textContent = danger ? 'Delete' : 'Restore'; ok.classList.toggle('ge-danger', !!danger); $('#ge-confirm-title').textContent = title; $('#ge-confirm-text').textContent = text; confirmAction = action; $('#ge-confirm').showModal(); }
-$('#ge-confirm-ok').addEventListener('click', () => { $('#ge-confirm').close(); confirmAction(); render(); });
-
-// ---- Events
-const byId = id => data.find(d => d.id == id);
-document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-$('#ge-new').addEventListener('click', () => openEntry(null));
-const syncTabs = () => document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; page = 1; syncTabs(); render(); }));
-$('#ge-search').addEventListener('input', () => { page = 1; render(); });
-$('#ge-filter').addEventListener('change', () => { page = 1; render(); });
-document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; sort = sort.key === k ? { key: k, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key: k, dir: k === 'name' ? 'asc' : 'desc' }; page = 1; render(); }));
-$('#ge-per').addEventListener('change', e => { PER_PAGE = +e.target.value; page = 1; render(); });
-$('#ge-pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b && !b.disabled) { page = +b.dataset.page; render(); } });
-$('#ge-rows').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.edit) openEntry(byId(t.dataset.edit));
-  if (t.dataset.add) openPlatform(byId(t.dataset.add));
-  if (t.dataset.pf) { const [id, i] = t.dataset.pf.split(':'); openPlatform(byId(id), +i); }
-  if (t.dataset.del) { const d = byId(t.dataset.del); ask(`Delete ${d.name}?`, 'This entry will move to the Inactive tab. You can restore it later.', () => { d.active = false; toast(`${d.name} moved to Inactive.`); }, true); }
-  if (t.dataset.restore) { const d = byId(t.dataset.restore); ask(`Restore ${d.name}?`, 'This entry will move back to the Active tab.', () => { d.active = true; toast(`${d.name} restored.`); }); }
-});
-render();
 })();

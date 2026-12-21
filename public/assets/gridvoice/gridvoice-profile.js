@@ -2,6 +2,7 @@
     const form = document.querySelector('#gv-password-form');
     if (!form || form.dataset.ready) return;
     form.dataset.ready = 'true';
+    const current = document.querySelector('#gv-current-password');
     const pass = document.querySelector('#gv-new-password');
     const repeat = document.querySelector('#gv-repeat-password');
     const result = document.querySelector('#gv-password-result');
@@ -15,11 +16,11 @@
         field.setAttribute('aria-invalid', String(Boolean(message)));
     };
     function validate(force = false) {
-        const long = pass.value.length >= 6 && pass.value.trim().length > 0;
+        const long = pass.value.length >= 8 && pass.value.trim().length > 0;
         const same = repeat.value.length > 0 && pass.value === repeat.value;
         document.querySelector('#gv-check-length').classList.toggle('is-met', long);
         document.querySelector('#gv-check-match').classList.toggle('is-met', same);
-        error(pass, (force || touched.has(pass)) ? (!pass.value.trim() ? 'Enter a new password.' : !long ? 'Password must contain at least 6 characters.' : '') : '');
+        error(pass, (force || touched.has(pass)) ? (!pass.value.trim() ? 'Enter a new password.' : !long ? 'Password must contain at least 8 characters.' : '') : '');
         error(repeat, (force || touched.has(repeat)) ? (!repeat.value ? 'Repeat your new password.' : !same ? 'Passwords do not match.' : '') : '');
         return long && same;
     }
@@ -39,13 +40,57 @@
         event.preventDefault();
         result.hidden = true;
         if (!validate(true)) { fields.find(field => field.getAttribute('aria-invalid') === 'true')?.focus(); return; }
-        // UI demo: never store, log, or send passwords.
-        form.reset(); touched.clear();
-        document.querySelectorAll('[data-gv-eye]').forEach(button => setVisibility(button, false));
-        validate();
-        result.textContent = 'Validation passed. Password change simulated — no account data was updated.';
-        result.hidden = false;
+        if (!current.value) {
+            const el = document.querySelector('#gv-current-error');
+            el.textContent = 'Enter your current password.'; el.hidden = false;
+            current.focus(); return;
+        }
+        save.disabled = true;
+        fetch((location.pathname.startsWith('/public/') ? '/public' : '') + '/profile/password', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+            body: JSON.stringify({ current_password: current.value, password: pass.value, password_confirmation: repeat.value }),
+        }).then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.errors?.current_password?.[0] || data.message || 'Gagal mengganti password.');
+            form.reset(); touched.clear();
+            document.querySelectorAll('[data-gv-eye]').forEach(button => setVisibility(button, false));
+            validate();
+            result.textContent = 'Password berhasil diganti.';
+            result.hidden = false;
+        }).catch(err => {
+            result.textContent = err.message;
+            result.hidden = false;
+        }).finally(() => { save.disabled = false; });
     });
+
+    const infoForm = document.querySelector('#gv-info-form');
+    if (infoForm) {
+        infoForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const result = document.querySelector('#gv-info-result');
+            const save = document.querySelector('#gv-info-save');
+            save.disabled = true;
+            fetch((location.pathname.startsWith('/public/') ? '/public' : '') + '/profile', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+                body: JSON.stringify({
+                    nama_lengkap: document.querySelector('#gv-info-name').value.trim() || null,
+                    email: document.querySelector('#gv-info-email').value.trim() || null,
+                }),
+            }).then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.errors ? Object.values(data.errors)[0][0] : (data.message || 'Gagal menyimpan.'));
+                result.textContent = 'Profil tersimpan. Refresh untuk melihat nama di navbar.';
+                result.hidden = false;
+            }).catch(err => {
+                result.textContent = err.message;
+                result.hidden = false;
+            }).finally(() => { save.disabled = false; });
+        });
+    }
     save.disabled = false;
     validate();
 })();
