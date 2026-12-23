@@ -1,7 +1,8 @@
 @extends('layouts.gridvoice')
 @section('title', 'User Management')
 @push('page-styles')
-<link rel="stylesheet" href="{{ asset('assets/gridvoice/gridvoice-users.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/gridvoice/gridvoice-users.css') . '?v=2' }}">
+<style>.gvu-avatar{overflow:hidden}.gvu-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}</style>
 @endpush
 @section('content')
 <section id="gv-users" class="gvu" data-assets="{{ asset('assets/gridvoice') }}">
@@ -19,5 +20,5 @@
 @push('page-scripts')
 <script defer src="{{ asset('assets/gridvoice/gridvoice-page-chrome.js') }}"></script>
 <script>window.GridVoiceUsersData = {{ \Illuminate\Support\Js::from(['users' => $usersData, 'roles' => $rolesData, 'currentUserId' => $currentUserId, 'canManage' => $canManage]) }};</script>
-<script defer src="{{ asset('assets/gridvoice/gridvoice-users.js') }}"></script>
+<script defer src="{{ asset('assets/gridvoice/gridvoice-users.js') . '?v=2' }}"></script>
 @endpush

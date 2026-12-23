@@ -44,7 +44,7 @@
                     aria-expanded="false"
                     aria-controls="gv-profile-menu">
 
-                <span class="gv-avatar">{{ collect(explode(' ', auth()->user()->nama_lengkap ?: auth()->user()->username))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span>
+                <span class="gv-avatar">@if(\App\Http\Controllers\ProfilePhotoController::hasPhoto(auth()->user()))<img src="{{ route('profile.photo') }}" alt="Foto profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">@else{{ collect(explode(' ', auth()->user()->nama_lengkap ?: auth()->user()->username))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}@endif</span>
 
                 <span class="gv-profile-copy">
                     <strong>{{ auth()->user()->nama_lengkap ?: auth()->user()->username }}</strong>

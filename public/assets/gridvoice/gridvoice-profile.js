@@ -94,3 +94,44 @@
     save.disabled = false;
     validate();
 })();
+
+// Optional local preview; the normal authenticated multipart form saves the photo.
+(() => {
+    const input = document.getElementById('gv-photo-file');
+    const preview = document.getElementById('gv-photo-preview');
+    const image = document.getElementById('gv-photo-image');
+    if (!input || !preview || !image || input.dataset.previewReady) return;
+    input.dataset.previewReady = 'true';
+    let objectURL = null;
+    function clearPreview() {
+        preview.hidden = true;
+        image.removeAttribute('src');
+        if (objectURL) URL.revokeObjectURL(objectURL);
+        objectURL = null;
+    }
+    input.addEventListener('change', () => {
+        clearPreview();
+        input.setCustomValidity('');
+        const file = input.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            input.setCustomValidity('Ukuran foto maksimal 2 MB.');
+            input.reportValidity();
+            return;
+        }
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            input.setCustomValidity('Gunakan foto JPG, PNG, atau WebP.');
+            input.reportValidity();
+            return;
+        }
+        objectURL = URL.createObjectURL(file);
+        image.src = objectURL;
+        preview.hidden = false;
+    });
+    image.addEventListener('error', () => {
+        clearPreview();
+        input.setCustomValidity('Foto tidak dapat dibaca. Pilih foto lainnya.');
+        input.reportValidity();
+    });
+    window.addEventListener('pagehide', clearPreview);
+})();

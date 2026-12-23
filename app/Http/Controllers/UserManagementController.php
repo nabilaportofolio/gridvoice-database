@@ -174,6 +174,8 @@ class UserManagementController extends Controller
             'role_id' => $u->role_id,
             'role' => $u->role?->role_name,
             'is_active' => (bool) $u->is_active,
+            'has_photo' => ProfilePhotoController::hasPhoto($u),
+            'photo_url' => route('users.photo', $u),
             'created_at' => $u->created_at?->toDateString(),
             'updated_at' => $u->updated_at?->toDateString(),
         ];

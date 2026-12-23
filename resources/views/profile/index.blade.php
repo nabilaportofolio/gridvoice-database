@@ -1,7 +1,7 @@
 @extends('layouts.gridvoice')
 @section('title', 'Profile')
 @push('page-styles')
-    <link rel="stylesheet" href="{{ asset('assets/gridvoice/gridvoice-profile.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/gridvoice/gridvoice-profile.css') . '?v=2' }}">
 @endpush
 @section('content')
 <div class="gv-account" id="gv-account">
@@ -10,8 +10,21 @@
     </header>
     <section class="gv-account-banner" aria-label="Account summary">
         <div class="gv-account-identity">
-            <div class="gv-account-avatar"><span class="gv-account-avatar-initials">{{ collect(explode(' ', $user->nama_lengkap ?: $user->username))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span></div>
-            <div class="gv-account-name"><h2>{{ $user->nama_lengkap ?: $user->username }}</h2><p>{{ $user->email }}</p><span class="gv-account-role">{{ $user->role?->role_name }}</span></div>
+            <div class="gv-account-avatar">@if(\App\Http\Controllers\ProfilePhotoController::hasPhoto($user))<img src="{{ route('profile.photo') }}" alt="Foto profil {{ $user->nama_lengkap ?: $user->username }}">@else<span class="gv-account-avatar-initials">{{ collect(explode(' ', $user->nama_lengkap ?: $user->username))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span>@endif</div>
+            <div class="gv-account-name"><h2>{{ $user->nama_lengkap ?: $user->username }}</h2><p>{{ $user->email }}</p><span class="gv-account-role">{{ $user->role?->role_name }}</span>
+                <details class="gv-photo-settings" @if($errors->profilePhoto->any() || session('profile_photo_success')) open @endif>
+                    <summary>Ganti foto profil</summary>
+                    <form class="gv-photo-form" method="post" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data">
+                        @csrf
+                        <label class="gv-photo-label" for="gv-photo-file">Foto (JPG, PNG, atau WebP, maks 2 MB)</label>
+                        <input id="gv-photo-file" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+                        <div class="gv-photo-preview" id="gv-photo-preview" hidden><img id="gv-photo-image" alt="Pratinjau foto profil"><span>Pratinjau</span></div>
+                        @error('photo', 'profilePhoto')<p class="gv-account-error" role="alert">{{ $message }}</p>@enderror
+                        @if(session('profile_photo_success'))<p class="gv-photo-success" role="status">{{ session('profile_photo_success') }}</p>@endif
+                        <div class="gv-account-actions"><button type="submit">Simpan foto</button></div>
+                    </form>
+                </details>
+            </div>
         </div>
         <div class="gv-account-summary"><span>Role</span><strong>{{ $user->role?->role_name }}</strong></div>
     </section>
@@ -51,5 +64,5 @@
 @endsection
 @push('page-scripts')
 <script defer src="{{ asset('assets/gridvoice/gridvoice-page-chrome.js') }}"></script>
-<script defer src="{{ asset('assets/gridvoice/gridvoice-profile.js') }}"></script>
+<script defer src="{{ asset('assets/gridvoice/gridvoice-profile.js') . '?v=2' }}"></script>
 @endpush

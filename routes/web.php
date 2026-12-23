@@ -10,6 +10,7 @@ use App\Http\Controllers\DatabaseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\UserManagementController;
 
 // Home
@@ -113,9 +114,19 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'changePassword'])
         ->name('profile.password');
 
+    // Foto profil: disimpan privat di storage, hanya pemiliknya yang
+    // bisa melihat (show selalu foto user login). Tanpa kolom DB,
+    // migrasi, atau symlink storage.
+    Route::get('/profile/photo', [ProfilePhotoController::class, 'show'])
+        ->name('profile.photo');
+    Route::post('/profile/photo', [ProfilePhotoController::class, 'update'])
+        ->name('profile.photo.update');
+
     // User Management (fase 3: asli, tanpa bungkus environment local)
     Route::get('/users-preview', [UserManagementController::class, 'index'])
         ->name('users.preview');
+    Route::get('/users/{user}/photo', [ProfilePhotoController::class, 'showUser'])
+        ->whereNumber('user')->name('users.photo');
     Route::post('/users', [UserManagementController::class, 'store'])
         ->name('users.store');
     Route::put('/users/{user}', [UserManagementController::class, 'update'])
